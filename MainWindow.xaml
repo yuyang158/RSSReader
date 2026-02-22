@@ -16,6 +16,7 @@
     
     <Window.Resources>
         <converters:BoolToFontWeightConverter x:Key="BoolToFontWeight"/>
+        <converters:UtcToLocalConverter x:Key="UtcToLocal"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <converters:IntToVisibilityConverter x:Key="IntToVis"/>
         
@@ -231,7 +232,7 @@
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="{Binding FeedTitle}" FontSize="11" Foreground="#2D72D9" TextTrimming="CharacterEllipsis" MaxWidth="200"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding PubDate, StringFormat='MM-dd HH:mm'}" FontSize="11" Foreground="#999"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding PubDate, Converter={StaticResource UtcToLocal}, StringFormat='MM-dd HH:mm'}" FontSize="11" Foreground="#999"/>
                                     </Grid>
                                 </Grid>
                             </DataTemplate>
@@ -262,7 +263,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding FeedTitle}" FontSize="13" Foreground="#555" FontWeight="SemiBold"/>
                             <TextBlock Text=" • " Foreground="#CCC" Margin="8,0"/>
-                            <TextBlock Text="{Binding PubDate, StringFormat='yyyy年MM月dd日 HH:mm'}" FontSize="13" Foreground="#888"/>
+                            <TextBlock Text="{Binding PubDate, Converter={StaticResource UtcToLocal}, StringFormat='yyyy年MM月dd日 HH:mm'}" FontSize="13" Foreground="#888"/>
                             <TextBlock Text=" • " Foreground="#CCC" Margin="8,0"/>
                             <TextBlock>
                                 <Hyperlink NavigateUri="{Binding Link}" RequestNavigate="Hyperlink_RequestNavigate" TextDecorations="Underline">
