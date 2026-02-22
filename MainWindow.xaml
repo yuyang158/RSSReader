@@ -9,7 +9,7 @@
         xmlns:helpers="clr-namespace:RSSReader.Helpers"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         mc:Ignorable="d"
-        Title="RSS Reader" Height="768" Width="1280"
+        Title="{DynamicResource AppTitle}" Height="768" Width="1280"
         WindowStartupLocation="CenterScreen"
         Background="#F0F2F5"
         FontFamily="Segoe UI">
@@ -52,12 +52,12 @@
                 <Setter.Value>
                     <ContextMenu>
                         <!-- Use BindingProxy to access MainViewModel -->
-                        <MenuItem Header="全部已读" 
+                        <MenuItem Header="{DynamicResource Ctx_MarkAllRead}" 
                                   Command="{Binding Data.MarkFeedReadCommand, Source={StaticResource Proxy}}" 
                                   CommandParameter="{Binding}" 
                                   Foreground="#2D72D9"/>
                         <Separator/>
-                        <MenuItem Header="删除订阅" 
+                        <MenuItem Header="{DynamicResource Ctx_DeleteFeed}" 
                                   Command="{Binding Data.DeleteFeedCommand, Source={StaticResource Proxy}}" 
                                   CommandParameter="{Binding}" 
                                   Foreground="Red" FontWeight="SemiBold"/>
@@ -111,37 +111,45 @@
 
                 <!-- Left: App Title -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="RSS" FontSize="18" FontWeight="Bold" Foreground="#2D72D9" Margin="0,0,20,0"/>
+                    <TextBlock Text="{DynamicResource AppTitle}" FontSize="18" FontWeight="Bold" Foreground="#2D72D9" Margin="0,0,20,0"/>
                 </StackPanel>
 
                 <!-- Right: Actions -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                     <Button Command="{Binding ShowAddFeedDialogCommand}" Style="{StaticResource FlatButton}" ToolTip="添加订阅">
+                     <Button Command="{Binding ShowAddFeedDialogCommand}" Style="{StaticResource FlatButton}" ToolTip="{DynamicResource Btn_Add}">
                          <StackPanel Orientation="Horizontal">
                              <TextBlock Text="➕" Margin="0,0,5,0"/>
-                             <TextBlock Text="添加"/>
+                             <TextBlock Text="{DynamicResource Btn_Add}"/>
                          </StackPanel>
                      </Button>
-                     <Button Command="{Binding RefreshAllCommand}" Style="{StaticResource FlatButton}" ToolTip="刷新全部" Margin="10,0,0,0">
+                     <Button Command="{Binding RefreshAllCommand}" Style="{StaticResource FlatButton}" ToolTip="{DynamicResource Btn_Refresh}" Margin="10,0,0,0">
                          <StackPanel Orientation="Horizontal">
                              <TextBlock Text="🔄" Margin="0,0,5,0"/>
-                             <TextBlock Text="刷新"/>
+                             <TextBlock Text="{DynamicResource Btn_Refresh}"/>
                          </StackPanel>
                      </Button>
                      
                      <Border Width="1" Height="20" Background="#DDD" Margin="15,0"/>
                      
-                     <TextBlock Text="自动刷新:" VerticalAlignment="Center" Foreground="#666" Margin="0,0,5,0"/>
+                     <TextBlock Text="{DynamicResource Lbl_AutoRefresh}" VerticalAlignment="Center" Foreground="#666" Margin="0,0,5,0"/>
                      <ComboBox SelectedIndex="{Binding RefreshIntervalIndex}" Width="90" Height="28" VerticalContentAlignment="Center" BorderBrush="#DDD">
-                        <ComboBoxItem Content="关闭"/>
-                        <ComboBoxItem Content="1 分钟"/>
-                        <ComboBoxItem Content="5 分钟"/>
-                        <ComboBoxItem Content="10 分钟"/>
+                        <ComboBoxItem Content="{DynamicResource Cmb_Off}"/>
+                        <ComboBoxItem Content="{DynamicResource Cmb_1Min}"/>
+                        <ComboBoxItem Content="{DynamicResource Cmb_5Min}"/>
+                        <ComboBoxItem Content="{DynamicResource Cmb_10Min}"/>
                      </ComboBox>
 
                      <Border Width="1" Height="20" Background="#DDD" Margin="15,0"/>
+
+                     <TextBlock Text="{DynamicResource Lbl_Language}" VerticalAlignment="Center" Foreground="#666" Margin="0,0,5,0"/>
+                     <ComboBox SelectedIndex="{Binding LanguageIndex}" Width="90" Height="28" VerticalContentAlignment="Center" BorderBrush="#DDD">
+                        <ComboBoxItem Content="{DynamicResource Lang_Chinese}"/>
+                        <ComboBoxItem Content="{DynamicResource Lang_English}"/>
+                     </ComboBox>
                      
-                     <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Width="200" Height="28" Style="{StaticResource ModernTextBox}" Margin="0,0,0,0" Tag="搜索...">
+                     <Border Width="1" Height="20" Background="#DDD" Margin="15,0"/>
+                     
+                     <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Width="200" Height="28" Style="{StaticResource ModernTextBox}" Margin="0,0,0,0" Tag="{DynamicResource Txt_SearchPlaceholder}">
                         <TextBox.InputBindings>
                             <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
                         </TextBox.InputBindings>
@@ -166,7 +174,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     
-                    <TextBlock Text="我的订阅" FontSize="12" Foreground="#888" FontWeight="SemiBold" Margin="10,10,0,10"/>
+                    <TextBlock Text="{DynamicResource Lbl_MyFeeds}" FontSize="12" Foreground="#888" FontWeight="SemiBold" Margin="10,10,0,10"/>
                     
                     <ListView Grid.Row="1" ItemsSource="{Binding Feeds}" SelectedItem="{Binding SelectedFeed}" 
                               BorderThickness="0" Background="Transparent"
@@ -201,7 +209,7 @@
             <Border Grid.Column="1" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,1,0">
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Padding="15,10" Background="#FCFCFC" BorderBrush="#EEE" BorderThickness="0,0,0,1">
-                        <TextBlock Text="文章列表" FontWeight="Bold" Foreground="#444"/>
+                        <TextBlock Text="{DynamicResource Lbl_ArticleList}" FontWeight="Bold" Foreground="#444"/>
                     </Border>
                     <ListBox ItemsSource="{Binding Articles}" SelectedItem="{Binding SelectedArticle}" 
                              IsSynchronizedWithCurrentItem="True" SelectionChanged="OnArticleSelectionChanged"
@@ -243,7 +251,7 @@
                 <Grid Grid.RowSpan="2" Visibility="{Binding SelectedArticle, Converter={StaticResource BoolToVis}, ConverterParameter=Inverted}" Panel.ZIndex="10">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.5">
                         <TextBlock Text="📖" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,20"/>
-                        <TextBlock Text="选择一篇文章开始阅读" FontSize="18" Foreground="#888"/>
+                        <TextBlock Text="{DynamicResource Msg_SelectArticle}" FontSize="18" Foreground="#888"/>
                     </StackPanel>
                 </Grid>
 
@@ -258,7 +266,7 @@
                             <TextBlock Text=" • " Foreground="#CCC" Margin="8,0"/>
                             <TextBlock>
                                 <Hyperlink NavigateUri="{Binding Link}" RequestNavigate="Hyperlink_RequestNavigate" TextDecorations="Underline">
-                                    <TextBlock Text="原文链接" Foreground="#2D72D9"/>
+                                    <TextBlock Text="{DynamicResource Link_Original}" Foreground="#2D72D9"/>
                                 </Hyperlink>
                             </TextBlock>
                         </StackPanel>

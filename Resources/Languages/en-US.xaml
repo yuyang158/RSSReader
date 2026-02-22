@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+    <!-- General -->
+    <system:String x:Key="AppTitle">RSS Reader</system:String>
+    
+    <!-- Context Menu -->
+    <system:String x:Key="Ctx_MarkAllRead">Mark All Read</system:String>
+    <system:String x:Key="Ctx_DeleteFeed">Delete Feed</system:String>
+    
+    <!-- Toolbar -->
+    <system:String x:Key="Btn_Add">Add</system:String>
+    <system:String x:Key="Btn_Refresh">Refresh</system:String>
+    <system:String x:Key="Lbl_AutoRefresh">Auto Refresh:</system:String>
+    <system:String x:Key="Cmb_Off">Off</system:String>
+    <system:String x:Key="Cmb_1Min">1 Min</system:String>
+    <system:String x:Key="Cmb_5Min">5 Mins</system:String>
+    <system:String x:Key="Cmb_10Min">10 Mins</system:String>
+    <system:String x:Key="Txt_SearchPlaceholder">Search...</system:String>
+    
+    <!-- Sidebar -->
+    <system:String x:Key="Lbl_MyFeeds">My Feeds</system:String>
+    
+    <!-- Article List -->
+    <system:String x:Key="Lbl_ArticleList">Articles</system:String>
+    
+    <!-- Article View -->
+    <system:String x:Key="Msg_SelectArticle">Select an article to start reading</system:String>
+    <system:String x:Key="Link_Original">Original Link</system:String>
+    
+    <!-- Add Feed Window -->
+    <system:String x:Key="Win_AddFeedTitle">Add New Feed</system:String>
+    <system:String x:Key="Lbl_EnterUrl">Enter RSS URL (e.g., https://news.ycombinator.com/rss):</system:String>
+    <system:String x:Key="Btn_Cancel">Cancel</system:String>
+    
+    <!-- Messages (Format strings) -->
+    <system:String x:Key="Msg_DeleteConfirm">Are you sure you want to delete subscription '{0}'?&#x0a;All related articles will also be deleted.</system:String>
+    <system:String x:Key="Msg_ConfirmTitle">Confirm Delete</system:String>
+    <system:String x:Key="Msg_AddError">Unable to add feed: {0}</system:String>
+    <system:String x:Key="Msg_ErrorTitle">Error</system:String>
+    <system:String x:Key="Default_NewFeed">New Feed</system:String>
+
+    <!-- Language Selector -->
+    <system:String x:Key="Lbl_Language">Language:</system:String>
+    <system:String x:Key="Lang_Chinese">Chinese</system:String>
+    <system:String x:Key="Lang_English">English</system:String>
+
+    <!-- Tray Icon -->
+    <system:String x:Key="Tray_Show">Show</system:String>
+    <system:String x:Key="Tray_Exit">Exit</system:String>
+    <system:String x:Key="Tray_MinimizedMsg">App minimized to tray, double click to restore.</system:String>
+    
+    <!-- Misc Errors -->
+    <system:String x:Key="Msg_OpenLinkError">Unable to open link: {0}</system:String>
+</ResourceDictionary>

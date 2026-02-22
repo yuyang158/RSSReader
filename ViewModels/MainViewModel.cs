@@ -39,6 +39,10 @@ namespace RSSReader.ViewModels
         [ObservableProperty]
         private int _refreshIntervalIndex;
 
+        // 0: Chinese, 1: English
+        [ObservableProperty]
+        private int _languageIndex;
+
         private System.Windows.Threading.DispatcherTimer _refreshTimer = null!;
 
         public MainViewModel()
@@ -74,6 +78,13 @@ namespace RSSReader.ViewModels
             _ = _dbService.SaveSettingAsync("RefreshIntervalIndex", value.ToString());
         }
 
+        partial void OnLanguageIndexChanged(int value)
+        {
+             string langCode = value == 1 ? "en-US" : "zh-CN";
+             RSSReader.Helpers.LanguageManager.SetLanguage(langCode);
+             _ = _dbService.SaveSettingAsync("LanguageIndex", value.ToString());
+        }
+
         private void UpdateTimerInterval()
         {
             _refreshTimer.Stop();
@@ -104,7 +115,16 @@ namespace RSSReader.ViewModels
             {
                 RefreshIntervalIndex = index;
             }
-            // Trigger timer update handled by property changed
+
+            var langValue = await _dbService.GetSettingAsync("LanguageIndex");
+            if (int.TryParse(langValue, out int langIndex))
+            {
+                LanguageIndex = langIndex;
+            }
+            else
+            {
+                LanguageIndex = 0; // Default Chinese
+            }
         }
 
         partial void OnSelectedFeedChanged(Feed? value)
@@ -131,7 +151,11 @@ namespace RSSReader.ViewModels
         {
             if (feed == null) return;
             
-            var result = System.Windows.MessageBox.Show($"确定要删除订阅 '{feed.Title}' 吗？\n所有相关文章也将被删除。", "确认删除", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
+            string msgFormat = RSSReader.Helpers.LanguageManager.GetString("Msg_DeleteConfirm");
+            string title = RSSReader.Helpers.LanguageManager.GetString("Msg_ConfirmTitle");
+            string message = string.Format(msgFormat, feed.Title);
+
+            var result = System.Windows.MessageBox.Show(message, title, System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
             if (result == System.Windows.MessageBoxResult.Yes)
             {
                 await _dbService.DeleteFeedAsync(feed.Id);
@@ -175,7 +199,8 @@ namespace RSSReader.ViewModels
                     return;
                 }
 
-                var feed = new Feed { Url = url, Title = "New Feed", LastRefresh = DateTime.Now };
+                string defaultTitle = RSSReader.Helpers.LanguageManager.GetString("Default_NewFeed");
+                var feed = new Feed { Url = url, Title = defaultTitle, LastRefresh = DateTime.Now };
                 var id = await _dbService.AddFeedAsync(feed);
                 feed.Id = id;
                 Feeds.Add(feed);
@@ -184,7 +209,10 @@ namespace RSSReader.ViewModels
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"无法添加订阅: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                string msgFormat = RSSReader.Helpers.LanguageManager.GetString("Msg_AddError");
+                string title = RSSReader.Helpers.LanguageManager.GetString("Msg_ErrorTitle");
+                string message = string.Format(msgFormat, ex.Message);
+                System.Windows.MessageBox.Show(message, title, System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 System.Diagnostics.Debug.WriteLine($"Error adding feed: {ex.Message}");
             }
             finally
@@ -247,7 +275,10 @@ namespace RSSReader.ViewModels
                      // Ideally RssService returns the Feed object with Title
                      // For now, let's assume the first article's FeedTitle is correct if RssService sets it
                      var newTitle = fetchedArticles.First().FeedTitle;
-                     if (!string.IsNullOrEmpty(newTitle) && (feed.Title == "New Feed" || feed.Title == feed.Url))
+                     string defaultTitle = RSSReader.Helpers.LanguageManager.GetString("Default_NewFeed");
+                     // Check against both current localized default and potentially saved English default just in case, or just current.
+                     // A robust way is to check if it equals URL or the default string.
+                     if (!string.IsNullOrEmpty(newTitle) && (feed.Title == defaultTitle || feed.Title == "New Feed" || feed.Title == feed.Url))
                      {
                          feed.Title = newTitle; // Update UI (ObservableObject)
                          await _dbService.UpdateFeedTitleAsync(feed.Id, newTitle);

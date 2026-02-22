@@ -17,6 +17,8 @@ namespace RSSReader
             DataContext = vm;
             
             InitializeNotifyIcon();
+            RSSReader.Helpers.LanguageManager.LanguageChanged += (s, e) => UpdateTrayTexts();
+            UpdateTrayTexts();
             
             // Set up external fetcher for Cloudflare bypass
             vm.SetExternalFetcher(FetchStringViaWebView);
@@ -60,12 +62,6 @@ namespace RSSReader
                         
                         if (!string.IsNullOrEmpty(resultJson) && resultJson != "null")
                         {
-                            // ExecuteScriptAsync returns a JSON encoded string (e.g. "\u003Cxml...")
-                            // We need to decode it.
-                            // System.Text.Json.JsonSerializer.Deserialize<string>(resultJson) is best
-                            // But for simplicity, let's use a quick unescape if Json is not available
-                            // Actually, System.Text.Json is available in .NET.
-                            
                             try 
                             {
                                 var content = System.Text.Json.JsonSerializer.Deserialize<string>(resultJson);
@@ -95,13 +91,20 @@ namespace RSSReader
             _notifyIcon = new WinForms.NotifyIcon();
             // 使用系统默认应用程序图标
             _notifyIcon.Icon = Drawing.SystemIcons.Application; 
-            _notifyIcon.Text = "RSS Reader";
             _notifyIcon.Visible = false;
             _notifyIcon.DoubleClick += (s, args) => ShowWindow();
+        }
+
+        private void UpdateTrayTexts()
+        {
+            if (_notifyIcon == null) return;
+
+            string appTitle = RSSReader.Helpers.LanguageManager.GetString("AppTitle");
+            _notifyIcon.Text = appTitle;
 
             var contextMenu = new WinForms.ContextMenuStrip();
-            contextMenu.Items.Add("显示", null, (s, e) => ShowWindow());
-            contextMenu.Items.Add("退出", null, (s, e) => {
+            contextMenu.Items.Add(RSSReader.Helpers.LanguageManager.GetString("Tray_Show"), null, (s, e) => ShowWindow());
+            contextMenu.Items.Add(RSSReader.Helpers.LanguageManager.GetString("Tray_Exit"), null, (s, e) => {
                 _notifyIcon.Dispose();
                 System.Windows.Application.Current.Shutdown();
             });
@@ -114,7 +117,9 @@ namespace RSSReader
             {
                 Hide();
                 _notifyIcon.Visible = true;
-                _notifyIcon.ShowBalloonTip(2000, "RSS Reader", "程序已最小化到托盘，双击图标恢复。", WinForms.ToolTipIcon.Info);
+                string title = RSSReader.Helpers.LanguageManager.GetString("AppTitle");
+                string msg = RSSReader.Helpers.LanguageManager.GetString("Tray_MinimizedMsg");
+                _notifyIcon.ShowBalloonTip(2000, title, msg, WinForms.ToolTipIcon.Info);
             }
             base.OnStateChanged(e);
         }
@@ -144,7 +149,8 @@ namespace RSSReader
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"无法打开链接: {ex.Message}");
+                string msgFormat = RSSReader.Helpers.LanguageManager.GetString("Msg_OpenLinkError");
+                System.Windows.MessageBox.Show(string.Format(msgFormat, ex.Message));
             }
         }
 
